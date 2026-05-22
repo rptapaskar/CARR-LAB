@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CARR Lab - Component Issuing Portal</title>
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- ==========================================
+         LOGIN SCREEN OVERLAY (AUTHENTICATION)
+         ========================================== -->
+    <div id="login-screen" class="login-overlay active">
+        <div class="login-box">
+            <div class="login-header">
+                <div class="login-logo-icon">
+                    <i class="fa-solid fa-microchip"></i>
+                </div>
+                <h2>CARR LAB LOGISTICS</h2>
+                <p>Instructor & Admin Access Portal</p>
+            </div>
+            
+            <form id="login-form" onsubmit="handleLoginSubmit(event)">
+                <div class="form-group" style="margin-bottom: 1.25rem;">
+                    <label for="login-username"><i class="fa-solid fa-user"></i> Username</label>
+                    <input type="text" id="login-username" placeholder="Enter username (admin)" required autocomplete="username">
+                </div>
+                <div class="form-group" style="margin-bottom: 1.75rem;">
+                    <label for="login-password"><i class="fa-solid fa-lock"></i> Password</label>
+                    <input type="password" id="login-password" placeholder="Enter password (carrlab2026)" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.95rem;">
+                    <i class="fa-solid fa-right-to-bracket"></i> Authenticate Session
+                </button>
+            </form>
+            
+            <div class="login-hint">
+                <i class="fa-solid fa-circle-info"></i> Hint: Authenticate using <strong>admin</strong> & <strong>carrlab2026</strong>.
+            </div>
+        </div>
+    </div>
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+        <div class="logo-container">
+            <div class="logo-icon">
+                <i class="fa-solid fa-microchip"></i>
+            </div>
+            <div>
+                <span class="logo-text">CARR LAB</span>
+                <p style="font-size: 0.65rem; color: var(--text-muted); font-weight: 700; letter-spacing: 1px; text-transform: uppercase;">Issuing Portal</p>
+            </div>
+        </div>
+
+        <nav>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#dashboard" class="nav-link active" data-view="dashboard">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#inventory" class="nav-link" data-view="inventory">
+                        <i class="fa-solid fa-boxes-stacked"></i>
+                        <span>Inventory Hub</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#issue" class="nav-link" data-view="issue">
+                        <i class="fa-solid fa-hand-holding-hand"></i>
+                        <span>Issue Component</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#active-loans" class="nav-link" data-view="active-loans">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <span>Active Loans</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#logs" class="nav-link" data-view="logs">
+                        <i class="fa-solid fa-list-check"></i>
+                        <span>Transaction Logs</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#excel-hub" class="nav-link" data-view="excel-hub">
+                        <i class="fa-solid fa-file-excel"></i>
+                        <span>Excel Portal</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="sidebar-footer">
+            <button class="nav-link btn-logout-sidebar" id="btn-logout" onclick="handleLogout(event)">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout Session</span>
+            </button>
+            <div class="lab-status">
+                <span class="status-dot"></span>
+                <span>System Operational</span>
+            </div>
+            <div style="font-size: 0.75rem; text-align: center; color: var(--text-muted);">
+                v1.2.0 &copy; CARR Lab
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN APP CONTENT WRAPPER -->
+    <main class="main-wrapper">
+        <header>
+            <div class="header-title">
+                <h1 id="view-title">Dashboard</h1>
+                <p id="view-subtitle">Real-time statistics & quick operations overview</p>
+            </div>
+            <div class="header-meta">
+                <div class="live-clock">
+                    <i class="fa-regular fa-clock"></i>
+                    <span id="current-time">00:00:00 AM</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- ==========================================
+             DASHBOARD VIEW
+             ========================================== -->
+        <section id="dashboard-view" class="app-view active">
+            <!-- Stats Counters -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon" style="color: var(--accent-purple);"><i class="fa-solid fa-microchip"></i></div>
+                        <span class="stat-trend neutral"><i class="fa-solid fa-hashtag"></i> Total</span>
+                    </div>
+                    <div>
+                        <div class="stat-value" id="stat-total-items">0</div>
+                        <div class="stat-label">Total Component Types</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon" style="color: var(--accent-teal);"><i class="fa-solid fa-handshake-angle"></i></div>
+                        <span class="stat-trend up" id="stat-issued-percent">0%</span>
+                    </div>
+                    <div>
+                        <div class="stat-value" id="stat-active-loans">0</div>
+                        <div class="stat-label">Active Loans</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon" style="color: var(--accent-blue);"><i class="fa-solid fa-user-graduate"></i></div>
+                        <span class="stat-trend neutral" id="stat-student-loans-lbl">Students</span>
+                    </div>
+                    <div>
+                        <div class="stat-value" id="stat-student-loans">0</div>
+                        <div class="stat-label">Issued to Students</div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon" style="color: #f59e0b;"><i class="fa-solid fa-chalkboard-user"></i></div>
+                        <span class="stat-trend neutral" id="stat-faculty-loans-lbl">Faculty</span>
+                    </div>
+                    <div>
+                        <div class="stat-value" id="stat-faculty-loans">0</div>
+                        <div class="stat-label">Issued to Faculty</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Split Layout -->
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+                <!-- Recent Transactions panel -->
+                <div class="panel" style="margin-bottom: 0;">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fa-solid fa-receipt"></i>
+                            <span>Recent Transaction Logs</span>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="navigateToView('logs')">View All</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Recipient</th>
+                                    <th>Component</th>
+                                    <th>Issued By</th>
+                                    <th>Issue Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-logs-tbody">
+                                <tr>
+                                    <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                                        <i class="fa-solid fa-folder-open" style="font-size: 1.5rem; margin-bottom: 0.5rem; display: block;"></i>
+                                        No recent logs found. Start by issuing a component.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Right Sidebar Details Panel -->
+                <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <!-- Quick Actions -->
+                    <div class="panel" style="margin-bottom: 0;">
+                        <div class="panel-header" style="margin-bottom: 1.25rem; padding-bottom: 0.75rem;">
+                            <div class="panel-title"><i class="fa-solid fa-bolt"></i><span>Quick Actions</span></div>
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                            <button class="btn btn-primary" onclick="navigateToView('issue')" style="width: 100%;">
+                                <i class="fa-solid fa-plus"></i> Issue Component
+                            </button>
+                            <button class="btn btn-secondary" onclick="openComponentModal()" style="width: 100%;">
+                                <i class="fa-solid fa-circle-plus"></i> Add New Component
+                            </button>
+                            <button class="btn btn-secondary" onclick="navigateToView('excel-hub')" style="width: 100%;">
+                                <i class="fa-solid fa-file-export"></i> Backup & Excel Hub
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- System Info Panel -->
+                    <div class="panel" style="margin-bottom: 0; flex: 1;">
+                        <div class="panel-header" style="margin-bottom: 1.25rem; padding-bottom: 0.75rem;">
+                            <div class="panel-title"><i class="fa-solid fa-triangle-exclamation"></i><span>Stock Warnings</span></div>
+                        </div>
+                        <div id="stock-warnings-container" style="display: flex; flex-direction: column; gap: 0.75rem; max-height: 220px; overflow-y: auto;">
+                            <!-- populated dynamically -->
+                            <div style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 1rem 0;">
+                                <i class="fa-solid fa-circle-check" style="color: #10b981; font-size: 1.25rem; display: block; margin-bottom: 0.4rem;"></i>
+                                All components fully in stock.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             INVENTORY HUB VIEW
+             ========================================== -->
+        <section id="inventory-view" class="app-view">
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <i class="fa-solid fa-warehouse"></i>
+                        <span>CARR Lab Inventory</span>
+                    </div>
+                    <div class="panel-actions">
+                        <button class="btn btn-primary btn-sm" onclick="openComponentModal()">
+                            <i class="fa-solid fa-plus"></i> Add New Component
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Controls: Search & Category Filter -->
+                <div class="inventory-controls">
+                    <div class="search-bar">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="inventory-search" placeholder="Search components by name, category, or cabinet..." oninput="filterInventory()">
+                    </div>
+                    <select id="inventory-category-filter" class="category-filter" onchange="filterInventory()">
+                        <option value="all">All Categories</option>
+                        <option value="Microcontrollers">Microcontrollers</option>
+                        <option value="Sensors">Sensors</option>
+                        <option value="Actuators">Actuators</option>
+                        <option value="Power Supply">Power Supply</option>
+                        <option value="Prototyping">Prototyping</option>
+                        <option value="Connectors & Wires">Connectors & Wires</option>
+                        <option value="Miscellaneous">Miscellaneous</option>
+                    </select>
+                </div>
+
+                <!-- Grid of components -->
+                <div class="inventory-grid" id="inventory-cards-container">
+                    <!-- populated dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             ISSUE COMPONENT VIEW
+             ========================================== -->
+        <section id="issue-view" class="app-view">
+            <div class="panel" style="max-width: 850px; margin: 0 auto;">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>Component Issuance wizard</span>
+                    </div>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">Specify custom component, recipient and instructor details to record log</p>
+                </div>
+
+                <form id="issuance-form" onsubmit="handleIssuanceFormSubmit(event)">
+                    <!-- Core details -->
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="issue-component-input"><i class="fa-solid fa-microchip"></i> Hardware Component Name *</label>
+                            <input type="text" id="issue-component-input" placeholder="Type component name (e.g. Arduino Uno R3)" list="component-datalist" autocomplete="off" required>
+                            <datalist id="component-datalist">
+                                <!-- Populated dynamically by app.js -->
+                            </datalist>
+                        </div>
+                        <div class="form-group">
+                            <label for="issue-instructor"><i class="fa-solid fa-user-tie"></i> Issuing Instructor *</label>
+                            <input type="text" id="issue-instructor" placeholder="Instructor Full Name" required>
+                        </div>
+                    </div>
+
+                    <!-- Recipient type Toggle -->
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.75rem;">
+                        <label><i class="fa-solid fa-users"></i> Recipient Type *</label>
+                        <div class="role-toggle-container">
+                            <button type="button" class="role-btn active" id="btn-role-student" onclick="toggleRecipientType('Student')">
+                                <i class="fa-solid fa-user-graduate"></i> Student
+                            </button>
+                            <button type="button" class="role-btn" id="btn-role-faculty" onclick="toggleRecipientType('Faculty')">
+                                <i class="fa-solid fa-chalkboard-user"></i> Faculty
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- STUDENT DETAILS SECTION -->
+                    <div id="student-fields" class="recipient-section active form-grid">
+                        <div class="form-group">
+                            <label for="stud-name">Student Full Name *</label>
+                            <input type="text" id="stud-name" class="req-stud" placeholder="e.g. John Doe">
+                        </div>
+                        <div class="form-group">
+                            <label for="stud-roll">Roll / Registration Number *</label>
+                            <input type="text" id="stud-roll" class="req-stud" placeholder="e.g. CSR-2024-042">
+                        </div>
+                        <div class="form-group">
+                            <label for="stud-dept">Department *</label>
+                            <input type="text" id="stud-dept" class="req-stud" placeholder="e.g. Computer Science & Eng." list="dept-datalist" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="stud-sem">Semester *</label>
+                            <select id="stud-sem" class="req-stud">
+                                <option value="" disabled selected>Select Semester...</option>
+                                <option value="1st Semester">1st Semester</option>
+                                <option value="2nd Semester">2nd Semester</option>
+                                <option value="3rd Semester">3rd Semester</option>
+                                <option value="4th Semester">4th Semester</option>
+                                <option value="5th Semester">5th Semester</option>
+                                <option value="6th Semester">6th Semester</option>
+                                <option value="7th Semester">7th Semester</option>
+                                <option value="8th Semester">8th Semester</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="stud-email">Email Address *</label>
+                            <input type="email" id="stud-email" class="req-stud" placeholder="e.g. john.doe@university.edu">
+                        </div>
+                        <div class="form-group">
+                            <label for="stud-phone">Phone Number *</label>
+                            <input type="tel" id="stud-phone" class="req-stud" placeholder="e.g. +91 98765 43210">
+                        </div>
+                    </div>
+
+                    <!-- FACULTY DETAILS SECTION -->
+                    <div id="faculty-fields" class="recipient-section form-grid">
+                        <div class="form-group">
+                            <label for="fac-name">Faculty Full Name *</label>
+                            <input type="text" id="fac-name" class="req-fac" placeholder="e.g. Prof. Alan Turing">
+                        </div>
+                        <div class="form-group">
+                            <label for="fac-id">Employee ID *</label>
+                            <input type="text" id="fac-id" class="req-fac" placeholder="e.g. EMP-1094">
+                        </div>
+                        <div class="form-group">
+                            <label for="fac-dept">Department *</label>
+                            <input type="text" id="fac-dept" class="req-fac" placeholder="e.g. Electrical Eng." list="dept-datalist" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="fac-desig">Designation *</label>
+                            <select id="fac-desig" class="req-fac">
+                                <option value="" disabled selected>Select Designation...</option>
+                                <option value="Professor">Professor</option>
+                                <option value="Associate Professor">Associate Professor</option>
+                                <option value="Assistant Professor">Assistant Professor</option>
+                                <option value="Lab Instructor">Lab Instructor</option>
+                                <option value="Research Scholar">Research Scholar</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="fac-email">Email Address *</label>
+                            <input type="email" id="fac-email" class="req-fac" placeholder="e.g. alan.turing@university.edu">
+                        </div>
+                        <div class="form-group">
+                            <label for="fac-phone">Phone Number *</label>
+                            <input type="tel" id="fac-phone" class="req-fac" placeholder="e.g. +91 98765 43211">
+                        </div>
+                    </div>
+
+                    <!-- Department Datalist -->
+                    <datalist id="dept-datalist">
+                        <option value="Computer Science & Eng.">
+                        <option value="Electrical & Electronics Eng.">
+                        <option value="Mechanical Eng.">
+                        <option value="Electronics & Communication">
+                        <option value="Civil Eng.">
+                        <option value="Information Technology">
+                        <option value="Bio-Medical Eng.">
+                        <option value="Robotics & Automation">
+                    </datalist>
+
+                    <!-- Custom remarks -->
+                    <div class="form-group full-width" style="margin-bottom: 2rem;">
+                        <label for="issue-notes"><i class="fa-solid fa-clipboard-question"></i> Special Remarks / Purpose of Issue</label>
+                        <textarea id="issue-notes" placeholder="Specify any details like Lab Class Name, Project Title, or component condition..."></textarea>
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end; gap: 1rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+                        <button type="reset" class="btn btn-secondary" onclick="resetIssuanceForm()">Clear Fields</button>
+                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-circle-check"></i> Issue Component</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             ACTIVE LOANS VIEW (RETURN PORTAL)
+             ========================================== -->
+        <section id="active-loans-view" class="app-view">
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <i class="fa-solid fa-hourglass-half"></i>
+                        <span>Outstanding Loan Inventory</span>
+                    </div>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">Manage currently borrowed items and process their safe returns</p>
+                </div>
+
+                <div class="inventory-controls" style="margin-bottom: 1.5rem;">
+                    <div class="search-bar">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="active-search" placeholder="Search by recipient name, roll no, employee ID, or component..." oninput="filterActiveLoans()">
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Recipient</th>
+                                <th>Type</th>
+                                <th>ID Details</th>
+                                <th>Component</th>
+                                <th>Issue Date & Time</th>
+                                <th>Issued By</th>
+                                <th style="text-align: center;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="active-loans-tbody">
+                            <!-- Populated dynamically -->
+                            <tr>
+                                <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 3rem 0;">
+                                    <i class="fa-solid fa-circle-check" style="font-size: 2rem; color: #10b981; margin-bottom: 0.75rem; display: block;"></i>
+                                    No outstanding component loans! All items are securely returned.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             TRANSACTION LOGS VIEW
+             ========================================== -->
+        <section id="logs-view" class="app-view">
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <i class="fa-solid fa-receipt"></i>
+                        <span>Historical Transaction Ledger</span>
+                    </div>
+                    <div class="panel-actions">
+                        <button class="btn btn-secondary btn-sm" onclick="clearAllLogsPrompt()">
+                            <i class="fa-solid fa-trash-can"></i> Clear Ledger
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Advanced Filtering Controls -->
+                <div class="inventory-controls" style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 1rem; margin-bottom: 2rem;">
+                    <div class="search-bar" style="max-width: 100%;">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="logs-search" placeholder="Search by recipient name, ID, component name, or notes..." oninput="filterLogs()">
+                    </div>
+                    <select id="logs-status-filter" onchange="filterLogs()">
+                        <option value="all">All Statuses</option>
+                        <option value="Issued">Active (Issued)</option>
+                        <option value="Returned">Completed (Returned)</option>
+                    </select>
+                    <select id="logs-role-filter" onchange="filterLogs()">
+                        <option value="all">All Borrowers</option>
+                        <option value="Student">Students Only</option>
+                        <option value="Faculty">Faculty Only</option>
+                    </select>
+                    <input type="text" id="logs-dept-filter-input" placeholder="Filter by Department..." oninput="filterLogs()">
+                </div>
+
+                <!-- Logs Table -->
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Borrower</th>
+                                <th>Role</th>
+                                <th>Component</th>
+                                <th>Issue Stamp</th>
+                                <th>Return Stamp</th>
+                                <th>Instructor</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logs-tbody">
+                            <!-- Populated dynamically -->
+                            <tr>
+                                <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 3rem 0;">
+                                    No records available. Keep track of issuances and returns here.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="table-footer">
+                    <span id="logs-page-indicator" style="font-size: 0.85rem; color: var(--text-secondary);">Showing 0 to 0 of 0 logs</span>
+                    <div class="pagination" id="logs-pagination">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             EXCEL HUB VIEW
+             ========================================== -->
+        <section id="excel-hub-view" class="app-view">
+            <div class="info-banner">
+                <i class="fa-solid fa-circle-info"></i>
+                <div class="info-banner-content">
+                    <h4>Why Excel backups are essential:</h4>
+                    <p>Because all data in this portal is securely cached directly in your browser's local sandbox, clearing your history or browser data will reset the logbooks. Downloading a recurring Excel backup is a highly robust and secure way to keep permanent records. You can instantly restore all inventory and logs using the Import file tool below!</p>
+                </div>
+            </div>
+
+            <div class="portal-card-grid">
+                <!-- EXPORT CARD -->
+                <div class="portal-card">
+                    <div class="portal-icon">
+                        <i class="fa-solid fa-file-arrow-down"></i>
+                    </div>
+                    <h3>Generate Excel Logbooks</h3>
+                    <p>Compiles and formats a comprehensive, styled Excel document containing all transaction registers, current outstanding issues, active inventory levels, and recipient directories.</p>
+                    <button class="btn btn-primary" onclick="exportDataToExcel()" style="width: 100%; margin-top: 1rem;">
+                        <i class="fa-solid fa-download"></i> Export Excel (.xlsx)
+                    </button>
+                </div>
+
+                <!-- IMPORT CARD -->
+                <div class="portal-card">
+                    <div class="portal-icon" style="color: var(--accent-purple);">
+                        <i class="fa-solid fa-file-arrow-up"></i>
+                    </div>
+                    <h3>Restore Database / Import Logs</h3>
+                    <p>Upload a previously exported CARR Lab Excel spreadsheet to completely restore the transaction ledgers and current inventory status on this machine.</p>
+                    
+                    <div class="file-upload-zone">
+                        <input type="file" id="excel-import-file" class="file-upload-input" accept=".xlsx, .xls" onchange="handleExcelImport(event)">
+                        <div class="upload-prompt">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span style="font-weight: 600; font-size: 0.9rem;">Drop Excel file here or click to browse</span>
+                            <span style="font-size: 0.75rem; color: var(--text-muted);">Supports .xlsx and .xls sheets</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==========================================
+         MODALS & DIALOGS
+         ========================================== -->
+
+    <!-- ADD/EDIT COMPONENT MODAL -->
+    <div class="modal-overlay" id="component-modal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 id="component-modal-title">Add New Component</h3>
+                <button class="modal-close" onclick="closeComponentModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="component-form" onsubmit="handleComponentFormSubmit(event)">
+                <input type="hidden" id="comp-id">
+                <div class="modal-body">
+                    <div class="form-grid" style="margin-bottom: 0;">
+                        <div class="form-group full-width">
+                            <label for="comp-name">Component Name *</label>
+                            <input type="text" id="comp-name" placeholder="e.g. Raspberry Pi 4 Model B (4GB)" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="comp-category">Category *</label>
+                            <select id="comp-category" required>
+                                <option value="" disabled selected>Choose Category...</option>
+                                <option value="Microcontrollers">Microcontrollers</option>
+                                <option value="Sensors">Sensors</option>
+                                <option value="Actuators">Actuators</option>
+                                <option value="Power Supply">Power Supply</option>
+                                <option value="Prototyping">Prototyping</option>
+                                <option value="Connectors & Wires">Connectors & Wires</option>
+                                <option value="Miscellaneous">Miscellaneous</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="comp-location">Storage Location / Cabinet *</label>
+                            <input type="text" id="comp-location" placeholder="e.g. Cabinet A, Row 3" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="comp-total">Total Stock Quantity *</label>
+                            <input type="number" id="comp-total" min="1" placeholder="e.g. 15" required oninput="syncAvailableQty()">
+                        </div>
+                        <div class="form-group">
+                            <label for="comp-available">Available Stock Quantity *</label>
+                            <input type="number" id="comp-available" min="0" placeholder="e.g. 15" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeComponentModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-circle-check"></i> Save Component</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TRANSACTION RECEIPT MODAL -->
+    <div class="modal-overlay" id="receipt-modal">
+        <div class="modal-box" style="max-width: 480px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-file-invoice" style="color: var(--accent-teal); margin-right: 0.5rem;"></i> Issuance Receipt</h3>
+                <button class="modal-close" onclick="closeReceiptModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" id="receipt-modal-body">
+                <!-- Populated Dynamically -->
+            </div>
+            <div class="modal-footer" style="justify-content: center; gap: 1rem;">
+                <button class="btn btn-secondary" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Receipt</button>
+                <button class="btn btn-primary" onclick="closeReceiptModal()">Dismiss</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION CONTAINER -->
+    <div class="notification-container" id="toast-container"></div>
+
+    <!-- SheetJS (XLSX) Library for Excel Import/Export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    
+    <!-- Application Logic Core -->
+    <script src="app.js"></script>
+</body>
+</html>
